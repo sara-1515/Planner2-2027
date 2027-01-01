@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Cerise 2027 planner</title>
+<meta name="claude:search" content="A blush and wine 2027 year planner with a picture strip, week and month calendar, habits, to-do lists, money jars, decision comparison, mood board, goals, life goals and questions. Saves changes and photos.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=Figtree:wght@400;600&family=Parisienne&display=swap">
+<style>
+/* layout: side menu (bottom bar on phones), picture strip + dark band on first page, one section at a time */
+:root{--blush:#fbdfe6;--hot:#f29ab9;--rose:#d4567f;--wine:#7d1736;--white:#fffcfa;--ink:#2d101a;color-scheme:light}
+body{background:var(--blush);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif}
+*{box-sizing:border-box}
+#app{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 150px;display:flex;flex-direction:column;gap:16px;min-width:0}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;background:var(--white);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;box-shadow:0 -4px 18px #0002}
+nav button{border:0;background:none;color:var(--ink);border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 2px;line-height:1.2}
+nav button[aria-current=page]{background:var(--wine);color:#fff}
+nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand{display:none}
+@media(min-width:800px){nav{top:14px;bottom:14px;left:14px;right:auto;width:200px;display:flex;flex-direction:column;border-radius:24px;padding:14px 10px;overflow:auto}
+nav button{flex-direction:row;gap:10px;font-size:14px;padding:11px 12px;text-align:left}
+.brand{display:block;font:700 28px 'Bodoni Moda',serif;color:var(--wine);padding:0 12px 8px}
+#app{margin-left:214px;padding-block:14px 40px}}
+h1,h2,h3{font-family:'Bodoni Moda',serif;margin:0;line-height:1.2}
+h2{font-size:clamp(30px,6vw,44px)}
+h3{font-size:20px;color:var(--wine)}
+.script{font-family:Parisienne,cursive;font-weight:400;color:var(--rose)}
+button,.file{font:600 14px Figtree,sans-serif;cursor:pointer;border:1.5px solid var(--wine);background:var(--white);color:var(--wine);border-radius:99px;padding:8px 14px}
+button.solid,button[aria-pressed=true]{background:var(--wine);color:#fff}
+button:disabled{opacity:.4}
+input,textarea,select{font:16px Figtree,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--hot);border-radius:12px;padding:9px;min-width:0;max-width:100%}
+textarea{width:100%;resize:vertical}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--rose);flex:none}
+input[type=range]{accent-color:var(--rose);padding:0;border:0;background:none;width:100%}
+:focus-visible,.file:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+.card{background:var(--white);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.grow{flex:1 1 150px}
+.line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:1px solid var(--blush);padding-bottom:8px}
+.done .txt{text-decoration:line-through;opacity:.55}
+.x{border:0;padding:4px 10px;font-size:18px}
+.strip{display:flex;height:clamp(110px,20vw,200px);margin:-16px calc(-1*max(16px,env(safe-area-inset-right,0px))) -16px calc(-1*max(16px,env(safe-area-inset-left,0px)));overflow:hidden}
+.strip img{flex:1 0 10%;min-width:90px;height:100%;object-fit:cover}
+.band{background:#2d101a;color:#fff;margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:12px max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:space-between}
+.band h1{font-size:30px}.band .script{color:var(--hot)}
+.band button{background:none;border:0;color:#fff;font:italic 15px 'Bodoni Moda',serif;padding:4px}
+.scroll{overflow-x:auto}
+.week{display:grid;grid-template-columns:repeat(7,minmax(104px,1fr));gap:6px}
+.day{background:var(--white);border-radius:14px;padding:6px;min-height:96px;display:flex;flex-direction:column;gap:4px;min-width:0;border:2px solid transparent}
+.day.today{border-color:var(--rose)}.day.out{opacity:.5}
+.day>.head{border:0;background:none;padding:2px 4px;text-align:left}
+.ev{border:0;border-radius:8px;padding:4px 6px;font:600 12px Figtree,sans-serif;text-align:left;color:#fff;overflow-wrap:anywhere}
+.mini{font-size:12px;overflow-wrap:anywhere}
+.habit{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,30px);gap:4px;align-items:center}
+.habit button{width:30px;height:30px;padding:0;border-radius:50%}
+@media(max-width:480px){.habit{grid-template-columns:repeat(7,1fr)}.habit input{grid-column:1/-1}.habit button{width:100%}}
+.jars{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.jar{height:210px;border:3px solid var(--wine);border-top-width:12px;border-radius:14px 14px 26px 26px;position:relative;overflow:hidden;touch-action:none;cursor:ns-resize;background:repeating-linear-gradient(45deg,#fff 0 8px,var(--blush) 8px 16px)}
+.jar i,.jar u{position:absolute;left:0;right:0}
+.jar i{bottom:0;background:var(--rose)}.jar u{background:#d9a62e}
+.jar b{position:absolute;left:8px;right:8px;top:8px;text-align:center;background:#fff;border-radius:99px;font-size:14px}
+.hearts{height:24px;text-align:center;color:var(--rose);font-size:20px}
+.hearts span{display:inline-block;animation:pop .6s both}
+@keyframes pop{from{transform:translateY(14px) scale(.3)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.hearts span{animation:none}}
+.bar{height:18px;border-radius:99px;background:var(--blush);overflow:hidden;display:flex}
+.bar i{background:var(--wine)}.bar u{background:var(--hot)}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:18px;grid-auto-flow:dense}
+.pin{background:#fff;padding:10px;box-shadow:0 6px 16px #7d173622;position:relative;display:flex;flex-direction:column;gap:8px;min-width:0}
+.pin::before{content:"";position:absolute;top:-7px;left:50%;width:14px;height:14px;border-radius:50%;background:var(--rose)}
+@media(min-width:600px){.pin.wide{grid-column:span 2}}
+.pin img{width:100%;height:190px;object-fit:cover}
+.pin .row button,.pin .file{font-size:12px;padding:5px 9px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.heart{border:0;background:none;font-size:22px;padding:0 6px}
+.heart[aria-pressed=true]{background:none;color:var(--rose)}
+dialog{border:3px solid var(--wine);border-radius:22px;background:var(--white);color:var(--ink);width:min(94vw,460px);max-height:88vh}
+dialog>div{display:flex;flex-direction:column;gap:12px}
+label.f{display:flex;flex-direction:column;gap:3px;font-weight:600;font-size:14px}
+@media(max-width:600px){.week.week{grid-template-columns:1fr}.week.week .day{min-height:0}}
+#status{font-size:13px;text-align:center;color:var(--wine)}
+</style>
+</head>
+<body>
+<script>
+(()=>{
+const open=new Promise((ok,no)=>{const r=indexedDB.open('planner2027',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const run=async(mode,f)=>{const db=await open;return new Promise((ok,no)=>{const t=db.transaction('d',mode),out=f(t.objectStore('d'));t.oncomplete=()=>ok(out);t.onerror=t.onabort=()=>no(t.error)})};
+const col={doc:id=>({set:v=>run('readwrite',s=>s.put(v,id)),delete:()=>run('readwrite',s=>s.delete(id))}),
+onSnapshot:(next,fail)=>{run('readonly',s=>({k:s.getAllKeys(),v:s.getAll()})).then(q=>next({metadata:{fromCache:false},docs:q.k.result.map((id,i)=>({id,data:()=>q.v.result[i]}))}),fail)}};
+const assets={upload:b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok({id:f.result});f.onerror=no;f.readAsDataURL(b)}),delete:async()=>{}};
+window.claude={use:async n=>n==='db'?{collection:()=>col}:n==='user'?{id:async()=>'me'}:assets};
+})();
+</script>
+
+<nav id="nav" aria-label="Sections"></nav>
+<div id="app"><main id="main" style="display:flex;flex-direction:column;gap:16px;min-width:0"><p>Opening your planner…</p></main><div id="status" role="status"></div></div>
+<dialog id="dlg"><div id="dbox"></div></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const S={},queue={};let col=null,assets=null,ready=false,stale=false;
+const say=t=>{$('status').textContent=t};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+/* saving: one document per item, one write at a time per document */
+function put(id,v){S[id]=v;write(id)}
+function del(id){if(EX[id])put(id,{gone:true});else{delete S[id];write(id)}}
+function write(id){
+ if(!col)return;
+ const q=queue[id]||(queue[id]={chain:Promise.resolve(),n:0});
+ clearTimeout(q.timer);q.dirty=true;say('Saving…');
+ q.timer=setTimeout(()=>flush(id),500);
+}
+function flush(id){
+ const q=queue[id];if(!q||!q.dirty)return;
+ clearTimeout(q.timer);q.dirty=false;q.n++;
+ q.chain=q.chain.then(()=>id in S?col.doc(id).set(S[id]):col.doc(id).delete())
+  .then(()=>say('Saved'),e=>say(e&&e.code==='quota_exceeded'?'Storage is full. Delete some items, then try again.':'That change did not save. Check your connection and edit it again.'))
+  .then(()=>{q.n--});
+}
+document.addEventListener('visibilitychange',()=>Object.keys(queue).forEach(flush));
+const busy=id=>queue[id]&&(queue[id].dirty||queue[id].n>0);
+const doc=id=>{const v=S[id]||(S.meta&&S.meta.noex?null:EX[id]);return v&&!v.gone?v:null};
+const val=(id,d='')=>{const x=doc(id);return x?x.v:d};
+const setv=(id,v)=>put(id,{v});
+const items=p=>[...new Set([...Object.keys(EX),...Object.keys(S)])].filter(k=>k.startsWith(p+'_')&&doc(k)).map(k=>({...doc(k),id:k})).sort((a,b)=>(a.n||0)-(b.n||0));
+const addItem=(p,o)=>put(p+'_'+uid(),{...o,n:Date.now()});
+const patch=(it,o)=>{const{id,...rest}=it;put(id,{...rest,...o});Object.assign(it,o)};
+/* helpers */
+function h(tag,props,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(props||{})){if(k in e&&k!=='list')e[k]=v;else e.setAttribute(k,v)}e.append(...kids.flat().filter(x=>x!=null&&x!==false));return e}
+const btn=(t,onclick,p)=>h('button',{type:'button',textContent:t,onclick,...p});
+const card=(title,...kids)=>h('section',{className:'card'},title?h('h3',{textContent:title}):null,...kids);
+const heading=(a,b)=>h('h2',{},a+' ',h('span',{className:'script',textContent:b}));
+const field=(id,p={},tag='input')=>h(tag,{...p,value:val(id),oninput:e=>setv(id,e.target.value)});
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const monday=d=>add(d,-(d.getDay()+6)%7);
+const day=(d,o)=>d.toLocaleDateString('en-GB',o);
+const cur=()=>val('cur','₹');
+const money=v=>cur()+Math.round(v).toLocaleString('en-IN');
+/* simple original drawings, replaced by your photos */
+const svg=(bg,body)=>'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice"><rect width="120" height="90" fill="'+bg+'"/>'+body+'</svg>');
+const ART=[
+ svg('#f29ab9','<circle cx="88" cy="26" r="13" fill="#fffcfa"/><path d="M0 66q30-18 60 0t60 0v24H0z" fill="#7d1736"/>'),
+ svg('#7d1736','<path d="M60 68C20 44 34 16 60 34c26-18 40 10 0 34z" fill="#f29ab9"/>'),
+ svg('#fbdfe6','<g fill="#d4567f"><circle cx="60" cy="28" r="13"/><circle cx="76" cy="44" r="13"/><circle cx="60" cy="60" r="13"/><circle cx="44" cy="44" r="13"/></g><circle cx="60" cy="44" r="9" fill="#ffd36e"/>'),
+ svg('#d4567f','<rect x="36" y="38" width="40" height="34" rx="10" fill="#fffcfa"/><path d="M76 46q16 2 0 18" fill="none" stroke="#fffcfa" stroke-width="5"/><path d="M48 30q-6-8 2-16M62 30q-6-8 2-16" fill="none" stroke="#fbdfe6" stroke-width="3"/>'),
+ svg('#fffcfa','<path d="M12 72L46 24l22 30 14-18 28 36z" fill="#7d1736"/><circle cx="92" cy="20" r="9" fill="#f29ab9"/>'),
+ svg('#2d101a','<path d="M60 12l8 24 26 1-21 15 8 25-21-15-21 15 8-25-21-15 26-1z" fill="#f29ab9"/>'),
+ svg('#fbdfe6','<path d="M20 22q22-8 40 4q18-12 40-4v48q-22-8-40 4q-18-12-40-4z" fill="#fffcfa" stroke="#7d1736" stroke-width="3"/><path d="M60 26v48" stroke="#7d1736" stroke-width="3"/>'),
+ svg('#f29ab9','<rect x="30" y="20" width="60" height="52" rx="6" fill="#fffcfa"/><path d="M30 26l30 24 30-24" fill="none" stroke="#d4567f" stroke-width="4"/>'),
+ svg('#7d1736','<circle cx="44" cy="46" r="20" fill="none" stroke="#f29ab9" stroke-width="7"/><path d="M62 46h38M88 46v13M100 46v10" stroke="#f29ab9" stroke-width="7"/>'),
+ svg('#d4567f','<path d="M60 10q28 22 14 52H46Q32 32 60 10z" fill="#fffcfa"/><circle cx="60" cy="34" r="8" fill="#7d1736"/><path d="M48 64l12 18 12-18z" fill="#ffd36e"/>')];
+/* made-up examples */
+const EX={word:{v:'soft wins'},quote:{v:'Small steps still count.'},rate:{v:200},hours:{v:20},weeks:{v:30},
+ habit_0:{name:'Read',n:1},habit_1:{name:'Walk',n:2},habit_2:{name:'Journal',n:3},
+ ev_a:{title:'Study hour',date:'2027-01-04',time:'17:00',cat:'Study',rep:'weekly'},ev_b:{title:'Coffee with a friend',date:'2027-01-02',time:'11:00',cat:'Me time',rep:'none'},
+ todo_a:{list:0,text:'Choose three things for January',due:'',note:'',n:1},todo_b:{list:1,text:'Tidy my CV',due:'2027-01-08',note:'',n:2},todo_c:{list:2,text:'Water the plants',due:'',note:'',n:3},todo_d:{list:3,text:'Pick a film night',due:'',note:'',n:4},
+ jar_0:{name:'Phone plan',max:12000,amt:6000},jar_1:{name:'Card bill',max:20000,amt:8000},jar_2:{name:'Loan to a cousin',max:5000,amt:5000},jar_3:{name:'Trip fund',max:60000,amt:25000},
+ extra_a:{name:'Birthday money',amount:5000,landed:false,n:1},pay_a:{what:'Phone plan',date:'2027-01-10',amount:1000,done:false,n:1},
+ dq:{v:'Which flat?'},dn1:{v:'Room near college'},dc1:{v:96000},dn2:{v:'Shared flat'},dc2:{v:120000},do2:{v:12000},dn3:{v:'Hostel'},dc3:{v:84000},
+ g_a:{cat:'Growing',text:'Try one new class',n:1},g_b:{cat:'Feeling well',text:'Sleep on time',n:2},g_c:{cat:'Work and study',text:'Ask for help early',n:3},g_d:{cat:'Fun and rest',text:'Keep one evening free',n:4},
+ pr_a:{text:'Be kind to myself',n:1},big:{v:'Finish the course I started.'},who:{v:'Someone who keeps small promises.'},
+ life_a:{cat:'Trips',text:'See the sea at sunrise',n:1},life_b:{cat:'Friends and family',text:'Cook dinner for everyone',n:2},life_c:{cat:'Body and health',text:'Learn to swim',n:3},life_d:{cat:'Mind',text:'Read twelve books',n:4}};
+['A slow seaside day','What I love','Fresh flowers','Quiet mornings','Climbing higher','My gold star','Good stories','Happy post','New doors','Big leaps'].forEach((cap,i)=>EX['mood_'+i]={cap,art:i,wide:i===0||i===4,n:i+1});
+/* look */
+const THEMES={Blush:['#fbdfe6','#f29ab9','#d4567f','#7d1736'],Lilac:['#eae3fb','#bba4e6','#7b58c0','#3f2270'],Ocean:['#dbeef5','#84c3da','#1f7da3','#0d415c'],Sunset:['#ffe6d6','#ffad80','#c94f24','#732a0f'],Matcha:['#e6efd9','#aecb8b','#557a34','#2c451a']};
+const ICON={calendar:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',todos:'M4 7l2 2 3-4M4 17l2 2 3-4M12 7h8M12 17h8',money:'M7 8h10v12H7zM8 4h8M12 11v6',decide:'M12 4v16M5 7h14M5 7l-3 7h6zM19 7l-3 7h6zM8 20h8',mood:'M4 5h16v14H4zM4 16l5-5 5 5 3-3 3 3',goals:'M12 20C2 13 5 4 12 9c7-5 10 4 0 11z',life:'M3 11l18-8-6 18-4-7zM11 14l10-11',questions:'M9 9a3 3 0 114 3q-1 .5-1 2M12 18v.1M3 12a9 9 0 1018 0 9 9 0 10-18 0',yours:'M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4'};
+const NAMES={calendar:'Calendar',todos:'To-dos',money:'Money',decide:'Big decision',mood:'Mood board',goals:'Goals',life:'Life goals',questions:'Questions'};
+const nm=k=>val('name_'+k)||NAMES[k];
+const LISTS=['Right now','Study and work','Home','Just for fun'];
+const listName=i=>val('list_'+i)||LISTS[i];
+const CATS={Appointment:'#7d1736',Study:'#8a5a00',Work:'#8c3a1f',Fitness:'#0f6e62','Me time':'#b03a66',Other:'#5b4a55'};
+const now=new Date();
+let sel=now.getFullYear()===2027?new Date(2027,now.getMonth(),now.getDate()):new Date(2027,0,1),view='week',tab='calendar',hideDone=false;
+function theme(){const t=THEMES[val('theme','Blush')]||THEMES.Blush;['--blush','--hot','--rose','--wine'].forEach((k,i)=>document.documentElement.style.setProperty(k,t[i]))}
+/* dialog */
+function open(title,...kids){$('dbox').replaceChildren(h('h3',{textContent:title}),...kids.flat().filter(Boolean));if(!$('dlg').open)$('dlg').showModal()}
+const close=()=>{$('dlg').close()};
+$('dlg').addEventListener('close',()=>render());
+const labelled=(t,el)=>h('label',{className:'f'},t,el);
+/* calendar */
+function occurs(e,ds){
+ if(ds<e.date||(e.skip||[]).includes(ds))return false;
+ const a=parse(e.date),b=parse(ds);
+ return e.date===ds||e.rep==='daily'||(e.rep==='weekly'&&a.getDay()===b.getDay())||(e.rep==='monthly'&&a.getDate()===b.getDate());
+}
+function editEvent(ev,ds){
+ const title=h('input',{value:ev?ev.title:'',placeholder:'What is it?'}),date=h('input',{type:'date',value:ds}),time=h('input',{type:'time',value:ev?ev.time:''});
+ const cat=h('select',{},Object.keys(CATS).map(c=>h('option',{textContent:c})));cat.value=ev?ev.cat:'Appointment';
+ const rep=h('select',{},[['none','Does not repeat'],['daily','Every day'],['weekly','Every week'],['monthly','Every month']].map(([v,t])=>h('option',{value:v,textContent:t})));rep.value=ev?ev.rep:'none';
+ const repeating=ev&&ev.rep!=='none',one=h('input',{type:'checkbox',checked:!!repeating});
+ const skip=()=>patch(ev,{skip:[...(ev.skip||[]),ds]});
+ const save=()=>{
+  if(!title.value.trim()||!date.value){title.focus();return}
+  const v={title:title.value.trim(),date:date.value,time:time.value,cat:cat.value,rep:rep.value};
+  if(!ev)addItem('ev',v);
+  else if(repeating&&one.checked){skip();addItem('ev',{...v,rep:'none'})}
+  else patch(ev,{...v,date:repeating&&date.value===ds?ev.date:date.value});
+  close();
+ };
+ open(ev?'Change plan':'New plan',labelled('Title',title),labelled('Date',date),labelled('Time',time),labelled('Type',cat),labelled('Repeats',rep),
+  repeating?h('label',{className:'row'},one,'Only change this day'):null,
+  h('div',{className:'row'},btn('Save',save,{className:'solid'}),btn('Cancel',close),repeating?btn('Skip this one',()=>{skip();close()}):null,ev?btn(repeating?'Delete all':'Delete',()=>{del(ev.id);close()}):null));
+}
+function dayCell(d,out){
+ const ds=iso(d);
+ return h('div',{className:'day'+(ds===iso(now)?' today':'')+(out?' out':'')},
+  btn((view==='week'?day(d,{weekday:'short'})+' ':'')+d.getDate()+'  +',()=>editEvent(null,ds),{className:'head','aria-label':'Add on '+day(d,{day:'numeric',month:'long'})}),
+  items('ev').filter(e=>occurs(e,ds)).sort((a,b)=>a.time.localeCompare(b.time)).map(e=>btn(e.title+(e.time?' · '+e.time:''),()=>editEvent(e,ds),{className:'ev',style:'background:'+(CATS[e.cat]||CATS.Other)})),
+  items('todo').filter(t=>t.due===ds).map(t=>h('div',{className:'mini',textContent:(t.done?'✓ ':'○ ')+t.text})));
+}
+function calendar(){
+ const y=sel.getFullYear(),m=sel.getMonth(),mon=monday(sel),first=new Date(y,m,1),start=monday(first);
+ const grid=h("div",{className:"week "+view});
+ if(view==='week')for(let i=0;i<7;i++)grid.append(dayCell(add(mon,i)));
+ else{'Mon Tue Wed Thu Fri Sat Sun'.split(' ').forEach(t=>grid.append(h('b',{textContent:t})));const total=Math.ceil(((first.getDay()+6)%7+new Date(y,m+1,0).getDate())/7)*7;for(let i=0;i<total;i++){const d=add(start,i);grid.append(dayCell(d,d.getMonth()!==m))}}
+ const move=n=>{sel=view==='week'?add(sel,7*n):new Date(y,m+n,1);render()};
+ const habits=items('habit');
+ return [heading('My','calendar'),
+  h('div',{className:'row'},btn('Back',()=>move(-1)),h('h3',{textContent:view==='week'?day(mon,{day:'numeric',month:'short'})+' to '+day(add(mon,6),{day:'numeric',month:'short'}):day(sel,{month:'long',year:'numeric'})}),btn('Next',()=>move(1)),btn('Week',()=>{view='week';render()},{'aria-pressed':view==='week'}),btn('Month',()=>{view='month';render()},{'aria-pressed':view==='month'}),btn('+ Add',()=>editEvent(null,iso(sel)),{className:'solid'})),
+  h('div',{className:'scroll'},grid),
+  card('Habits, week of '+day(mon,{day:'numeric',month:'short'}),
+   habits.map(hb=>h('div',{className:'habit'},h('input',{value:hb.name,'aria-label':'Habit name',oninput:e=>patch(hb,{name:e.target.value})}),
+    [...Array(7)].map((_,i)=>{const ds=iso(add(mon,i)),id='tick_'+hb.id+'_'+ds;const b=btn('MTWTFSS'[i],()=>{const on=!val(id,false);setv(id,on);b.setAttribute('aria-pressed',on)},{'aria-pressed':!!val(id,false),'aria-label':hb.name+' '+ds});return b}))),
+   h('div',{className:'row'},habits.length<6?btn('+ Add habit',()=>{addItem('habit',{name:''});render()}):h('span',{textContent:'Six habits is the limit.'}),habits.length?btn('Remove last habit',()=>{del(habits[habits.length-1].id);render()}):null))];
+}
+/* lists */
+function checklist(title,prefix,match,extra,opt={}){
+ const all=items(prefix).filter(match),input=h('input',{className:'grow',placeholder:'Add something','aria-label':'Add to '+title});
+ const go=()=>{if(input.value.trim()){addItem(prefix,{...extra,text:input.value.trim()});render()}};
+ input.onkeydown=e=>{if(e.key==='Enter')go()};
+ return card(title,all.filter(t=>!(hideDone&&opt.check&&t.done)).map(it=>h('div',{className:'line'+(it.done?' done':'')},
+  opt.check?h('input',{type:'checkbox',checked:!!it.done,'aria-label':'Done: '+it.text,onchange:e=>{patch(it,{done:e.target.checked});render()}}):null,
+  opt.heart?btn(it.heart?'♥':'♡',()=>{patch(it,{heart:!it.heart});render()},{className:'heart','aria-pressed':!!it.heart,'aria-label':'Going well: '+it.text}):null,
+  h('input',{className:'grow txt',value:it.text,'aria-label':'Item',oninput:e=>patch(it,{text:e.target.value})}),
+  opt.dated?h('input',{type:'date',value:it.due||'','aria-label':'Due date',onchange:e=>patch(it,{due:e.target.value})}):null,
+  opt.dated?h('input',{className:'grow',value:it.note||'',placeholder:'Note','aria-label':'Note',oninput:e=>patch(it,{note:e.target.value})}):null,
+  btn('×',()=>{del(it.id);render()},{className:'x','aria-label':'Delete '+it.text}))),
+  h('div',{className:'row'},input,btn('Add',go)));
+}
+const todos=()=>[heading('To-do','lists'),h('div',{className:'row'},btn(hideDone?'Show finished':'Hide finished',()=>{hideDone=!hideDone;render()})),h('div',{className:'two'},LISTS.map((_,i)=>checklist(listName(i),'todo',t=>t.list===i,{list:i,due:'',note:''},{check:true,dated:true})))];
+/* money jars */
+function moneyPage(){
+ const num=id=>Number(val(id,0))||0,pay=()=>num('rate')*num('hours')*num('weeks');
+ const jars=[0,1,2,3].map(i=>({id:'jar_'+i,...(doc('jar_'+i)||{name:'',max:0,amt:0})}));
+ const total=()=>jars.reduce((s,j)=>s+Math.min(j.amt,j.max),0);
+ const extra=items('extra').filter(x=>x.landed).reduce((s,x)=>s+(Number(x.amount)||0),0);
+ const saveJar=j=>{const{id,...v}=j;put(id,v)};
+ const left=h('b'),payOut=h('h3'),views=[];
+ const setAmt=(i,v)=>{
+  const j=jars[i];j.amt=Math.max(0,Math.min(v,j.max,pay()));
+  const others=jars.filter(x=>x!==j),sum=others.reduce((s,x)=>s+Math.min(x.amt,x.max),0),room=pay()-j.amt;
+  if(sum>room)others.forEach(x=>{x.amt=Math.floor(Math.min(x.amt,x.max)*room/sum);saveJar(x)});
+  saveJar(j);update();
+ };
+ function fit(){const t=total(),p=pay();if(t>p)jars.forEach(j=>{j.amt=Math.floor(Math.min(j.amt,j.max)*p/t);saveJar(j)})}
+ function update(){
+  payOut.textContent=money(pay())+' pay before tax';left.textContent=money(pay()-total())+' still to place';
+  views.forEach((v,i)=>{const j=jars[i],amt=Math.min(j.amt,j.max),p=j.max?amt/j.max*100:0,gold=i===3&&j.max?Math.min(100-p,extra/j.max*100):0;
+   v.fill.style.height=p+'%';v.gold.style.height=gold+'%';v.gold.style.bottom=p+'%';v.tag.textContent=money(amt+(i===3?extra:0));v.range.max=j.max;v.range.value=amt;
+   const full=j.max>0&&p+gold>=99.9;if(full!==v.full){v.full=full;v.hearts.replaceChildren(...(full?[0,1,2,3,4].map(k=>h('span',{textContent:'♥',style:'animation-delay:'+k*.1+'s'})):[]))}});
+ }
+ const jarViews=jars.map((j,i)=>{
+  const fill=h('i'),gold=h('u'),tag=h('b'),hearts=h('div',{className:'hearts'});
+  const range=h('input',{type:'range',min:0,step:100,'aria-label':'Money in jar '+(i+1),oninput:e=>setAmt(i,+e.target.value)});
+  const drag=e=>{const r=box.getBoundingClientRect();setAmt(i,Math.round((r.bottom-e.clientY)/r.height*j.max/100)*100)};
+  const box=h('div',{className:'jar'},fill,gold,tag);
+  box.onpointerdown=e=>{box.setPointerCapture(e.pointerId);drag(e);box.onpointermove=drag};
+  box.onpointerup=box.onpointercancel=()=>{box.onpointermove=null};
+  views[i]={fill,gold,tag,range,hearts};
+  return h('div',{style:'display:flex;flex-direction:column;gap:6px;min-width:0'},hearts,
+   h('input',{value:j.name,placeholder:i<3?'Debt '+(i+1):'Savings goal','aria-label':'Jar name',oninput:e=>{j.name=e.target.value;saveJar(j)}}),
+   box,range,h('label',{className:'f'},i<3?'Amount owed':'Goal amount',h('input',{type:'number',min:0,value:j.max,oninput:e=>{j.max=Math.max(0,+e.target.value||0);saveJar(j);update()}})));
+ });
+ const slider=(id,label,max,step)=>{const out=h('b',{textContent:num(id)});return h('label',{className:'f'},h('span',{},label+': ',out),h('input',{type:'range',min:0,max,step,value:num(id),oninput:e=>{setv(id,+e.target.value);out.textContent=e.target.value;fit();update()}}))};
+ const row=(p,it,textKey,tickKey,label)=>h('div',{className:'line'},h('input',{type:'checkbox',checked:!!it[tickKey],'aria-label':label,onchange:e=>{patch(it,{[tickKey]:e.target.checked});render()}}),
+  h('input',{className:'grow',value:it[textKey],placeholder:'What for','aria-label':'Name',oninput:e=>patch(it,{[textKey]:e.target.value})}),
+  h('input',{type:'number',value:it.amount,placeholder:'Amount','aria-label':'Amount',style:'width:110px',onchange:e=>{patch(it,{amount:+e.target.value||0});render()}}),
+  p==='pay'?h('input',{type:'date',value:it.date,'aria-label':'Pay date',onchange:e=>patch(it,{date:e.target.value})}):null,
+  btn('×',()=>{del(it.id);render()},{className:'x','aria-label':'Delete'}));
+ const out=[heading('My','money'),card(null,payOut,slider('rate','Hourly pay ('+cur()+')',2000,10),slider('hours','Hours a week',80,1),slider('weeks','Weeks',52,1)),
+  card('Where it goes',left,h('p',{textContent:'Drag a jar up or down, or use its slider.',style:'margin:0'}),h('div',{className:'jars'},jarViews)),
+  h('div',{className:'two'},
+   card('Payment plan',items('pay').map(it=>row('pay',it,'what','done','Paid')),btn('+ Add payment',()=>{addItem('pay',{what:'',date:'',amount:0,done:false});render()})),
+   card('Extra money',h('span',{textContent:'Tick it when it arrives. It fills the savings jar in gold.'}),items('extra').map(it=>row('extra',it,'name','landed','Arrived')),btn('+ Add extra',()=>{addItem('extra',{name:'',amount:0,landed:false});render()})))];
+ update();return out;
+}
+/* decision */
+function decide(){
+ const bars=[],n=id=>Number(val(id,0))||0;
+ const update=()=>{const top=Math.max(1,n('dc1'),n('dc2'),n('dc3'));bars.forEach((b,k)=>{const i=k+1,c=n('dc'+i),off=Math.min(c,n('do'+i));b.a.style.width=(c-off)/top*100+'%';b.b.style.width=off/top*100+'%';b.t.textContent=money(c-off)+(off?' after '+money(off)+' off':'')})};
+ const num=(id,label)=>labelled(label,h('input',{type:'number',min:0,value:val(id),oninput:e=>{setv(id,e.target.value);update()}}));
+ const out=[heading('My big','decision'),field('dq',{placeholder:'What am I choosing?','aria-label':'Decision'}),h('div',{className:'two'},[1,2,3].map(i=>{const a=h('i'),b=h('u'),t=h('b');bars.push({a,b,t});return card('Choice '+i,field('dn'+i,{placeholder:'Name','aria-label':'Name'}),h('div',{className:'bar'},a,b),t,num('dc'+i,'Price'),num('do'+i,'Money off'),field('dm'+i,{placeholder:'Notes','aria-label':'Notes',rows:3},'textarea'))}))];
+ update();return out;
+}
+/* mood board */
+const src=it=>it.asset?it.asset:ART[(it.art||0)%ART.length];
+async function upload(file){
+ const url=URL.createObjectURL(file),img=new Image();
+ try{
+  img.src=url;await img.decode();
+  const s=Math.min(1,1400/Math.max(img.width,img.height)),c=h('canvas',{width:Math.round(img.width*s),height:Math.round(img.height*s)});
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));
+  return (await assets.upload(blob)).id;
+ }finally{URL.revokeObjectURL(url)}
+}
+const dropAsset=id=>{if(id&&assets&&!items('mood').some(m=>m.asset===id))assets.delete(id).catch(()=>{})};
+async function addPhotos(files){
+ const mine=items('mood').filter(m=>m.asset).length;let n=mine,bad=0;
+ for(const f of files){
+  say('Adding photo '+(n-mine+bad+1)+' of '+files.length+'…');
+  /* your photos go ahead of the drawings, so they fill the top strip */
+  try{const id=await upload(f);n++;put('mood_'+uid(),{cap:'',asset:id,wide:false,n:-1e6+n+Math.random()/2})}catch(e){bad++}
+ }
+ say(bad?bad+' photo(s) could not be added. Try JPG or PNG.':'Photos added.');if(tab==='mood')render();
+}
+function fileButton(label,multiple,onFiles){return h('label',{className:'file'},label,h('input',{type:'file',accept:'image/*',multiple,onchange:e=>{const f=[...e.target.files];if(f.length)onFiles(f)}}))}
+function mood(){
+ const all=items('mood');
+ const swap=(i,j)=>{const a=all[i],b=all[j],an=a.n,bn=b.n;patch(a,{n:bn});patch(b,{n:an});render()};
+ return [heading('Mood','board'),h('div',{className:'row'},assets?fileButton('Add photos',true,addPhotos):h('span',{textContent:'Photo uploads work when you open this signed in as its owner.'})),
+  h('div',{className:'board'},all.map((it,i)=>h('div',{className:'pin'+(it.wide?' wide':'')},h('img',{src:src(it),alt:it.cap||'Mood board picture'}),
+   h('input',{value:it.cap,placeholder:'Caption','aria-label':'Caption',oninput:e=>patch(it,{cap:e.target.value})}),
+   h('div',{className:'row'},
+    assets?fileButton('Change',false,async f=>{try{const old=it.asset,id=await upload(f[0]);patch(it,{asset:id});dropAsset(old);render()}catch(e){say('That photo could not be added. Try a JPG or PNG.')}}):null,
+    btn('←',()=>swap(i,i-1),{disabled:i===0,'aria-label':'Move earlier'}),btn('→',()=>swap(i,i+1),{disabled:i===all.length-1,'aria-label':'Move later'}),
+    btn(it.wide?'Small':'Wide',()=>{patch(it,{wide:!it.wide});render()}),
+    btn('Remove',()=>{del(it.id);dropAsset(it.asset);render()})))))];
+}
+/* goals, life, questions */
+const goals=()=>[heading('Goals for','the year'),h('div',{className:'two'},['Growing','Feeling well','Work and study','Fun and rest'].map(c=>checklist(c,'g',g=>g.cat===c,{cat:c},{heart:true}))),
+ h('div',{className:'two'},checklist('My principles','pr',()=>true,{}),card('My biggest goal',field('big',{rows:4,'aria-label':'Biggest goal'},'textarea')),card('Who I’m becoming',field('who',{rows:4,'aria-label':'Who I am becoming'},'textarea')))];
+const life=()=>[heading('Life','goals'),h('div',{className:'two'},['Trips','Friends and family','Body and health','Mind'].map(c=>checklist(c,'life',g=>g.cat===c,{cat:c},{check:true})))];
+const questions=()=>[heading('A few','questions'),h('div',{className:'two'},['What do I want more of?','What will I stop doing?','What would make me proud in December?','Who do I want more time with?','What am I doing just for fun?'].map((q,i)=>card(q,field('q_'+i,{rows:4,'aria-label':q},'textarea'))))];
+const PAGES={calendar,todos,money:moneyPage,decide,mood,goals,life,questions};
+/* first page top */
+function banner(){
+ const pics=items('mood').slice(0,10);
+ const q=btn('“'+(val('quote')||'Tap to add a quote')+'”',()=>{const i=h('input',{value:val('quote'),'aria-label':'Quote',className:'grow'});const done=()=>{setv('quote',i.value);render()};i.onkeydown=e=>{if(e.key==='Enter')i.blur()};i.onblur=done;q.replaceWith(i);i.focus()},{'aria-label':'Change quote'});
+ return [h('div',{className:'strip'},(pics.length?pics:ART.map((a,i)=>({art:i}))).map(p=>h('img',{src:src(p),alt:''}))),
+  h('div',{className:'band'},h('h1',{},'The year of ',h('span',{className:'script',textContent:val('word')||'me'})),q)];
+}
+/* make it yours */
+function yours(){
+ const hidden=val('hidden',[]),old=(()=>{try{return JSON.parse(localStorage.getItem('cerise2027'))}catch(e){return null}})();
+ open('Make it yours',
+  h('div',{className:'row'},Object.keys(THEMES).map(t=>btn(t,()=>{setv('theme',t);theme();yours()},{'aria-pressed':val('theme','Blush')===t}))),
+  labelled('The year of…',field('word')),labelled('Currency sign',field('cur',{placeholder:'₹'})),
+  h('b',{textContent:'Sections shown'}),h('div',{className:'row'},Object.keys(NAMES).map(k=>btn(nm(k),()=>{setv('hidden',hidden.includes(k)?hidden.filter(x=>x!==k):[...hidden,k]);yours()},{'aria-pressed':!hidden.includes(k)}))),
+  h('b',{textContent:'Section names'}),Object.keys(NAMES).map(k=>field('name_'+k,{placeholder:NAMES[k],'aria-label':'Name for '+NAMES[k]})),
+  h('b',{textContent:'To-do list names'}),LISTS.map((l,i)=>field('list_'+i,{placeholder:l,'aria-label':'Name for '+l})),
+  S.meta&&S.meta.noex?null:btn('Clear the examples',()=>{put('meta',{...(S.meta||{}),noex:true});yours()}),
+  old&&!(S.meta&&S.meta.imported)?btn('Bring over my earlier entries',()=>bringOver(old)):null,
+  btn('Done',close,{className:'solid'}));
+}
+async function bringOver(o){
+ put('meta',{...(S.meta||{}),imported:true});
+ const pad=k=>iso(parse(k));
+ (o.ev||[]).forEach(e=>put('ev_old'+e.id,{title:e.title,date:e.date,time:e.time||'',cat:CATS[e.cat]?e.cat:'Other',rep:'none',n:1}));
+ for(let i=0;i<4;i++){(o['todo'+i]||[]).forEach((t,k)=>put('todo_old'+t.id,{list:i,text:t.t,done:!!t.done,due:t.due||'',note:'',n:10+k}));(o['year'+i]||[]).forEach((t,k)=>put('g_old'+t.id,{cat:['Growing','Feeling well','Work and study','Fun and rest'][i],text:t.t,heart:!!t.done,n:10+k}))}
+ (o.life||[]).forEach((t,k)=>put('life_old'+t.id,{cat:'Mind',text:t.t,done:!!t.done,n:10+k}));
+ Object.keys(o).forEach(k=>{if(/^\d{4}-\d+-\d+$/.test(k)&&o[k])put('ev_note'+k,{title:String(o[k]).slice(0,500),date:pad(k),time:'',cat:'Other',rep:'none',n:1});
+  const g=k.match(/^g(\d+)$/);if(g&&o[k])put('pr_month'+g[1],{text:'Goals for month '+(+g[1]+1)+': '+o[k],n:20})});
+ let names=0;for(let m=0;m<12;m++)for(let i=0;i<(o['hc'+m]||4);i++){
+  const name=o['hn'+m+'-'+i];const ticks=[...Array(31)].map((_,d)=>d+1).filter(d=>o['h'+m+'-'+i+'-'+d]);
+  if(!name&&!ticks.length)continue;
+  let hb=items('habit').find(x=>x.name===(name||'Habit '+(i+1)));
+  if(!hb){if(items('habit').length>=6)continue;const id='habit_old'+names++;put(id,{name:name||'Habit '+(i+1),n:10+names});hb={id}}
+  ticks.forEach(d=>setv('tick_'+hb.id+'_'+iso(new Date(2027,m,d)),true));
+ }
+ if(o.name)setv('word',o.name);
+ for(let i=0;i<6;i++)if(o['q'+i])setv('q_'+Math.min(i,4),o['q'+i]);
+ if(assets)for(const[i,m]of(o.mood||[]).entries())if(m.img){try{const b=atob(m.img.split(',')[1]),a=Uint8Array.from(b,c=>c.charCodeAt(0));const r=await assets.upload(new Blob([a],{type:'image/jpeg'}));put('mood_old'+i,{cap:m.c||'',asset:r.id,wide:false,n:-100+i})}catch(e){say('One earlier photo could not be copied.')}}
+ say('Earlier entries brought over.');yours();
+}
+function render(){
+ if(!ready)return;
+ theme();
+ const hidden=val('hidden',[]),shown=Object.keys(PAGES).filter(k=>!hidden.includes(k));
+ if(!shown.includes(tab))tab=shown[0];
+ const icon=k=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS('http://www.w3.org/2000/svg','path');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',ICON[k]);s.append(p);return s};
+ $('nav').replaceChildren(h('div',{className:'brand',textContent:'2027'}),...shown.map(k=>{const b=h('button',{type:'button',onclick:()=>{tab=k;render();scrollTo(0,0)}},icon(k),h('span',{textContent:nm(k)}));if(k===tab)b.setAttribute('aria-current','page');return b}),h('button',{type:'button',onclick:yours},icon('yours'),h('span',{textContent:'Make it yours'})));
+ const y=scrollY;
+ $('main').replaceChildren(...(tab===shown[0]?banner():[]),...(tab?PAGES[tab]():[h('p',{textContent:'All sections are hidden. Open Make it yours to show one.'})]));
+ scrollTo(0,y);
+}
+const typing=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement&&document.activeElement.tagName)||$('dlg').open;
+document.addEventListener('focusout',()=>setTimeout(()=>{if(stale&&!typing()){stale=false;render()}},100));
+async function start(){
+ const c=window.claude;
+ const[db,user,as]=c?await Promise.all([c.use('db'),c.use('user'),c.use('assets')]):[null,null,null];
+ assets=as;const me=user?await user.id():null;
+ if(!db||!me){ready=true;render();say('Saving is not available in this view. Changes will be lost when you close it. Open your own link while signed in.');return}
+ col=db.collection('data/users/'+me);
+ /* nothing is drawn or saved until the store has confirmed what is there */
+ const slow=setTimeout(()=>say('Your saved planner has not loaded yet. Check your connection.'),10000);
+ col.onSnapshot(snap=>{
+  if(!ready&&snap.metadata.fromCache)return;
+  let changed=false;const seen=new Set();
+  snap.docs.forEach(d=>{seen.add(d.id);if(!busy(d.id)&&JSON.stringify(S[d.id])!==JSON.stringify(d.data())){S[d.id]=JSON.parse(JSON.stringify(d.data()));changed=true}});
+  if(!snap.metadata.fromCache)Object.keys(S).forEach(k=>{if(!seen.has(k)&&!busy(k)){delete S[k];changed=true}});
+  if(!ready){ready=true;clearTimeout(slow);say('Your changes save automatically.');render()}
+  else if(changed){if(typing())stale=true;else render()}
+ },()=>{clearTimeout(slow);col=null;ready=true;render();say('Your saved planner could not be reached, so changes will not be saved. Refresh to try again.')});
+}
+start();
+</script>
+
+</body>
+</html>
